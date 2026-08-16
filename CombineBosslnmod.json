@@ -1,0 +1,13 @@
+{
+  "id": "CombineBosslnmod",
+  "name": "CombineBosslnmod",
+  "version": "1.0.0",
+  "author": "loonai",
+  "description": "添加第三层Boss「实验体门扉型女王沙漏」（CombineBossln）的模组。Boss拥有三阶段、复活与多种机制，并携带爪牙火炬头聚合体。",
+  "has_pck": true,
+  "has_dll": true,
+  "dependencies": [
+    { "id": "STS2-RitsuLib", "min_version": "0.5.11" }
+  ],
+  "affects_gameplay": true
+}

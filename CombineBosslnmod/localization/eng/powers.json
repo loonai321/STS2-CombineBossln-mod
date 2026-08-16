@@ -1,0 +1,13 @@
+{
+  "COMBINE_BOSSLNMOD_POWER_COMBINE_BOSS_ADAPTABLE_POWER.title": "Adaptable",
+  "COMBINE_BOSSLNMOD_POWER_COMBINE_BOSS_ADAPTABLE_POWER.description": "The boss will revive after dying in the current phase. There are three phases in total.",
+  "COMBINE_BOSSLNMOD_POWER_SCRUTINY_POWER.title": "Scrutiny",
+  "COMBINE_BOSSLNMOD_POWER_SCRUTINY_POWER.description": "You cannot draw extra cards during your turn.",
+  "COMBINE_BOSSLNMOD_POWER_SCRUTINY_POWER.smartDescription": "You cannot draw extra cards during your turn.",
+  "COMBINE_BOSSLNMOD_POWER_HUNGER_POWER.title": "Hunger",
+  "COMBINE_BOSSLNMOD_POWER_HUNGER_POWER.description": "When you play an Attack or Skill, [gold]Exhaust[/gold] it.",
+  "COMBINE_BOSSLNMOD_POWER_HUNGER_POWER.smartDescription": "When you play an Attack or Skill, [gold]Exhaust[/gold] it.",
+  "COMBINE_BOSSLNMOD_POWER_GRASP_POWER.title": "Grasp",
+  "COMBINE_BOSSLNMOD_POWER_GRASP_POWER.description": "Whenever you play a card, lose [blue]1[/blue] Energy.",
+  "COMBINE_BOSSLNMOD_POWER_GRASP_POWER.smartDescription": "Whenever you play a card, lose {Amount:energyIcons()}."
+}

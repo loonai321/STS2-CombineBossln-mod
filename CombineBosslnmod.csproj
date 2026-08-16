@@ -1,0 +1,46 @@
+<Project Sdk="Godot.NET.Sdk/4.5.1">
+    <PropertyGroup>
+        <!-- 如果你安装了10.0并遇到问题，改下这里 -->
+        <TargetFramework>net9.0</TargetFramework>
+        <ImplicitUsings>true</ImplicitUsings>
+        <LangVersion>13.0</LangVersion>
+        <Nullable>enable</Nullable>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+        <!-- 引用 DLL 所在目录（sts2.dll / 0Harmony.dll 等） -->
+        <DllDir>D:\Desktop\dll</DllDir>
+        <!-- 编译后 mod 的输出目录 -->
+        <ModsDir>$(DllDir)\mods</ModsDir>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Reference Include="sts2">
+            <HintPath>$(DllDir)\sts2.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+
+        <Reference Include="0Harmony">
+            <HintPath>$(DllDir)\0Harmony.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+
+        <!-- 前置库 RitsuLib -->
+        <Reference Include="STS2-RitsuLib">
+            <HintPath>$(DllDir)\mods\STS2-RitsuLib.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+    </ItemGroup>
+
+    <!-- 本地化 JSON 嵌入到 DLL 中（RitsuLib I18N 通过资源文件夹读取） -->
+    <ItemGroup>
+        <EmbeddedResource Include="Localization\*.json" />
+    </ItemGroup>
+
+    <!-- 自动复制dll和json -->
+    <Target Name="Copy Mod" AfterTargets="PostBuildEvent">
+        <Message Text="Copying mod to $(ModsDir)..." Importance="high" />
+        <MakeDir Directories="$(ModsDir)\$(MSBuildProjectName)\" />
+        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModsDir)\$(MSBuildProjectName)\" />
+        <Copy SourceFiles="$(MSBuildProjectName).json" DestinationFolder="$(ModsDir)\$(MSBuildProjectName)\" />
+    </Target>
+</Project>

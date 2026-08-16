@@ -1,0 +1,7 @@
+{
+  "COMBINE_BOSSLNMOD_AFFLICTION_DEVOURED.title": "Devoured",
+  "COMBINE_BOSSLNMOD_AFFLICTION_DEVOURED.description": "This card has [gold]Exhaust[/gold].",
+  "COMBINE_BOSSLNMOD_AFFLICTION_WEIGHTED.title": "Weighted",
+  "COMBINE_BOSSLNMOD_AFFLICTION_WEIGHTED.description": "Lose {Amount:energyIcons()} when you play this card.",
+  "COMBINE_BOSSLNMOD_AFFLICTION_WEIGHTED.extraCardText": "Lose {Amount:energyIcons()}."
+}

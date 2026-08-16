@@ -1,0 +1,32 @@
+(本mod独创的boss,以下简称"CombineBoss"具体机制如下:
+CombineBoss在第三层的任何地图都可能刷新,boss在进阶十难度下固定刷新为第三层的第二个boss(也就是玩家打的最后一个boss),并且boss不重复刷新,避免出现第二个boss是CombineBoss时,第一个boss也是CombineBoss的情况
+boss有三种阶段,具体机制与Boss实验体(TEST_SUBJECT)类似,一个阶段的boss被击败后进入下一个阶段,进入下一阶段后,恢复下一阶段的全部生命，移除CombineBoss上一阶段的状态，并获得下一阶段的能力。玩家击败三个阶段的后的boss死亡.
+ 初始为第一种阶段,该阶段时CombineBoss在初始难度下血量为188点,该血量随着进阶难度的增加而增加,在该阶段下,CombineBoss开局自带3层激怒(enrage)buff,该buff与Boss实验体(TEST_SUBJECT)的第一阶段一致,在该阶段下CombineBoss开局自带10层凋萎存在（withering_presence）buff,该buff与Boss永世沙漏(aeonglass)的buff一致,
+并且CombineBoss有四种行为,其中前三种行为循环进行,
+ 第一种行为:疯狂的饥饿撕咬:该行为时CombineBoss在初始难度下造成30点伤害,该伤害随着进阶难度的增加而增加,在该行为时,CombineBoss获得饥饿(hunger)buff,该buff与Boss门扉缔造者(doormaker)的buff效果一致,该效果出现与会使玩家当前及之后进入战斗的攻击牌和技能牌附上吞噬,当玩家打出攻击牌或技能牌时，将其消耗。在该行为结束时饥饿(hunger)buff消失
+ 第二种行为:细看的眼部激光:该行为时CombineBoss在初始难度下造成12*4点伤害,12点的基础伤害随着进阶难度的增加而增加,并获得33点格挡,在该行为时,CombineBoss获得细看(Scrutiny)buff,该buff会阻止玩家回合开始后的正常抽牌，只有回合开始前可以正常结算下回合抽牌效果。在该行为结束时细看(Scrutiny)buff消失
+ 第三种行为:加大力度的燃烧:该行为时CombineBoss在初始难度下造成10*2点伤害,10点的基础伤害随着进阶难度的增加而增加,在当前行为时,CombineBoss获得紧握(Grasp)buff,该buff与Boss门扉缔造者(doormaker)的buff效果一致,并且升级玩家手牌,抽牌堆以及弃牌堆中所有的凋萎，同时将1张凋萎+N+1加入弃牌堆。获得3+N点力量,N为此前已经使用该行动的次数(效果与boss永世沙漏（aeonglass）
+的具体效果一致)在该行为时若爪牙火炬头聚合体(TORCH_HEAD_AMALGAM)死亡,则召唤之,否则使火炬头聚合体(TORCH_HEAD_AMALGAM)获得1点力量。获得5层覆甲(plating)buff,在该行为结束时紧握(Grasp)buff消失
+ 第四种行为:复活吧我的爱人:该行为不参与循环,只在CombineBoss第一阶段死亡时触发,具体效果与与Boss实验体(TEST_SUBJECT)类似,进入下一个阶段,在等待CombineBoss复活期间，需要指定敌人的卡牌或药水无法使用。进入下一阶段后,恢复下一阶段的全部生命，移除CombineBoss上一阶段的状态，并获得下一阶段的能力,进行下一阶段的行为.
+  
+ 第二种阶段,该阶段时CombineBoss在初始难度下血量为388点,该血量随着进阶难度的增加而增加,在该阶段下,CombineBoss开局自带1层疼痛戳刺（painful_stabs）buff,该buff与Boss实验体(TEST_SUBJECT)的第一阶段一致,在该阶段下CombineBoss开局自带8层凋萎存在（withering_presence）buff,该buff与Boss永世沙漏(aeonglass)的buff一致,
+并且CombineBoss有四种行为,其中前三种行为循环进行,
+ 第一种行为:疯狂的饥饿撕咬Plus:该行为时CombineBoss在造成3+N次伤害，每次10点,N为该行动已使用的次数,该伤害随着进阶难度的增加而增加,在该行为时,CombineBoss获得饥饿(hunger)buff,该buff与Boss门扉缔造者(doormaker)的buff效果一致,该效果出现与会使玩家当前及之后进入战斗的攻击牌和技能牌附上吞噬,当玩家打出攻击牌或技能牌时，将其消耗。在该行为结束时饥饿(hunger)buff消失
+ 第二种行为:细看的眼部激光Plus:该行为时CombineBoss在造成3+N次伤害，每次10点,N为该行动已使用的次数,该伤害随着进阶难度的增加而增加,并获得33点格挡,在该行为时,CombineBoss获得细看(Scrutiny)buff,该buff会阻止玩家回合开始后的正常抽牌，只有回合开始前可以正常结算下回合抽牌效果。在该行为结束时细看(Scrutiny)buff消失
+ 第三种行为:加大力度的燃烧Plus:该行为时CombineBoss在造成3+N次伤害，每次10点,N为该行动已使用的次数,该伤害随着进阶难度的增加而增加,在当前行为时,CombineBoss获得紧握(Grasp)buff,该buff与Boss门扉缔造者(doormaker)的buff效果一致,并且升级玩家手牌,抽牌堆以及弃牌堆中所有的凋萎，同时将1张凋萎+N+1加入弃牌堆。获得3+N点力量,N为此前已经使用该行动的次数(效果与boss永世沙漏（aeonglass）
+的具体效果一致)在该行为时若爪牙火炬头聚合体(TORCH_HEAD_AMALGAM)死亡,则召唤之,否则使火炬头聚合体(TORCH_HEAD_AMALGAM)获得2点力量。获得10层覆甲(plating)buff,在该行为结束时紧握(Grasp)buff消失
+ 第四种行为:复活吧我的爱人Plus:该行为不参与循环,只在CombineBoss第二阶段死亡时触发,具体效果与与Boss实验体(TEST_SUBJECT)类似,进入下一个阶段,在等待CombineBoss复活期间，需要指定敌人的卡牌或药水无法使用。进入下一阶段后,恢复下一阶段的全部生命，移除CombineBoss上一阶段的状态，并获得下一阶段的能力,进行下一阶段的行为.
+
+ 第二种阶段,该阶段时CombineBoss在初始难度下血量为588点,该血量随着进阶难度的增加而增加,在该阶段下,CombineBoss开局自带1层天罚（nemesis）buff,该buff与Boss实验体(TEST_SUBJECT)的第一阶段一致,在该阶段下CombineBoss开局自带8层凋萎存在（withering_presence）buff,该buff与Boss永世沙漏(aeonglass)的buff一致,
+并且CombineBoss有四种行为,其中前三种行为循环进行,
+ 第一种行为:疯狂的饥饿撕咬PlusPro:该行为时CombineBoss在初始难度下造成10*3点伤害,10点的基础伤害随着进阶难度的增加而增加,在该行为时,CombineBoss获得饥饿(hunger)buff,该buff与Boss门扉缔造者(doormaker)的buff效果一致,该效果出现与会使玩家当前及之后进入战斗的攻击牌和技能牌附上吞噬,当玩家打出攻击牌或技能牌时，将其消耗。在该行为结束时饥饿(hunger)buff消失
+ 第二种行为:细看的眼部激光PlusPro:该行为时CombineBoss在初始难度下造成45点伤害,该伤害随着进阶难度的增加而增加,并获得33点格挡,在该行为时,CombineBoss获得细看(Scrutiny)buff,该buff会阻止玩家回合开始后的正常抽牌，只有回合开始前可以正常结算下回合抽牌效果。在该行为结束时细看(Scrutiny)buff消失
+ 第三种行为:加大力度的燃烧PlusPro:该行为时CombineBoss在造成4+N次伤害，每次10点,N为该行动已使用的次数,该伤害随着进阶难度的增加而增加,在当前行为时,向玩家弃牌堆洗入5张灼伤。获得3点力量,CombineBoss获得紧握(Grasp)buff,该buff与Boss门扉缔造者(doormaker)的buff效果一致,并且升级玩家手牌,抽牌堆以及弃牌堆中所有的凋萎，同时将1张凋萎+N+1加入弃牌堆。获得3+N点力量,N为此前已经使用该行动的次数(效果与boss永世沙漏（aeonglass）
+的具体效果一致)在该行为时若爪牙火炬头聚合体(TORCH_HEAD_AMALGAM)死亡,则召唤之,否则使火炬头聚合体(TORCH_HEAD_AMALGAM)获得3点力量。获得15层覆甲(plating)buff,在该行为结束时紧握(Grasp)buff消失
+
+指定回合额外效果,额外效果与阶段和状态无关,到该回合就预发动该效果,如果CombineBoss被击晕或因为其他效果而无法发动该效果时,延迟至下一回合再发动,
+ 第一回合:CombineBoss开局获得1层硬化外壳（hardened_shell）buff,在该回合结束后失去该buff,该buff与鬼祟珊瑚群（skulking_colony）的效果一致.
+ 第二回合:给予玩家3层（chains_of_binding）魂缚锁链每回合抽到的前3张牌将会被侵蚀为魂缚(该效果与Boss怪物女王(queen)的技能效果一样)。
+ 第三回合:给予玩家给予玩家99层脆弱（frail）buff、99层虚弱（weak）buff与99层易伤（vulnerable）buff。)
+
+结合以上文本以及上文,你理解错了,以上提到的所有buff都是原版的buff,并且在游戏内只显示出火炬头聚合体(TORCH_HEAD_AMALGAM),在玩家的视角里没有出现CombineBoss,但是CombineBoss在游戏回合结束时能够对玩家造成伤害,要修复这个问题,以及以上描述里,除了 (第二回合:给予玩家3层（chains_of_binding）魂缚锁链每回合抽到的前3张牌将会被侵蚀为魂缚(该效果与Boss怪物女王(queen)的技能效果一样)。第三回合:给予玩家给予玩家99层脆弱（frail）buff、99层虚弱（weak）buff与99层易伤（vulnerable）buff。)时是给予玩家buff,其余情况下都是给boss CombineBoss上的buff
