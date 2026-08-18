@@ -562,7 +562,7 @@ public sealed class CombineBossln : ModMonsterTemplate
     /// </summary>
     public static NCreatureVisuals? BuildCreatureVisuals()
     {
-        const string imagePath = "res://CombineBosslnmod/images/hourglass.png";
+        const string imagePath = "res://CombineBosslnmod/images/combine_boss_ln.png";
         string diag = $"BuildCreatureVisuals called. path={imagePath}";
         bool exists = ResourceLoader.Exists(imagePath);
         diag += $" exists={exists}";
@@ -635,8 +635,8 @@ public sealed class CombineBossln : ModMonsterTemplate
                     list.Add(path);
                 }
             }
-            // 立绘沙漏图片
-            list.Add("res://CombineBosslnmod/images/hourglass.png");
+            // 立绘图片（combine_boss_ln.png，即 411.png）
+            list.Add("res://CombineBosslnmod/images/combine_boss_ln.png");
             // Buff 图标：细看 / 饥饿 / 紧握（图集小图标 + 独立大图标）
             // 游戏按 PowerModel.Id.Entry.ToLowerInvariant() 查找：
             //   小图标 res://images/atlases/power_atlas.sprites/{id}.tres
@@ -648,6 +648,9 @@ public sealed class CombineBossln : ModMonsterTemplate
             list.Add("res://images/powers/combine_bosslnmod_power_scrutiny_power.png");
             list.Add("res://images/powers/combine_bosslnmod_power_hunger_power.png");
             list.Add("res://images/powers/combine_bosslnmod_power_grasp_power.png");
+            // 适应（CombineBossAdaptablePower）：图标使用 buff.png（256x256）
+            list.Add("res://images/atlases/power_atlas.sprites/combine_bosslnmod_power_combine_boss_adaptable_power.tres");
+            list.Add("res://images/powers/combine_bosslnmod_power_combine_boss_adaptable_power.png");
             // 携带小怪：预加载火炬头聚合体资源
             list.AddRange(ModelDb.Monster<TorchHeadAmalgam>().AssetPaths);
             return list;

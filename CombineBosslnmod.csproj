@@ -8,7 +8,7 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
         <!-- 引用 DLL 所在目录（sts2.dll / 0Harmony.dll 等） -->
-        <DllDir>D:\Desktop\dll</DllDir>
+        <DllDir>D:\Desktop\project\sts2mod\dll</DllDir>
         <!-- 编译后 mod 的输出目录 -->
         <ModsDir>$(DllDir)\mods</ModsDir>
     </PropertyGroup>

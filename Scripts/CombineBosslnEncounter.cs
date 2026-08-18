@@ -21,10 +21,10 @@ public sealed class CombineBosslnEncounter : ModEncounterTemplate
     public override IEnumerable<MonsterModel> AllPossibleMonsters =>
         [ModelDb.Monster<CombineBossln>(), ModelDb.Monster<TorchHeadAmalgam>()];
 
-    // 地图节点图标：使用 error.png（位于 images/combine_boss_map.png）。
+    // 地图节点图标：使用自定义图片（位于 images/cmolic1112icci.png）。
     // 覆盖 BossNodePath 为基础路径（无扩展名），MapNodeAssetPaths 会自动补
-    // combine_boss_map.png 和 combine_boss_map_outline.png。
-    public override string BossNodePath => "res://CombineBosslnmod/images/combine_boss_map";
+    // cmolic1112icci.png 和 cmol1ol111.png。
+    public override string BossNodePath => "res://CombineBosslnmod/images/cmolic1112icci";
 
     public override MegaCrit.Sts2.Core.Bindings.MegaSpine.MegaSkeletonDataResource? BossNodeSpineResource => null;
 
@@ -33,7 +33,7 @@ public sealed class CombineBosslnEncounter : ModEncounterTemplate
     // 若缺失会导致资源加载失败/卡死）。图标使用从门扉Mod提取的 Boss 图标。
     public override EncounterAssetProfile AssetProfile => new EncounterAssetProfile(
         EncounterScenePath: "res://CombineBosslnmod/visuals/combine_bossln_encounter.tscn",
-        MapNodeAssetPaths: ["res://CombineBosslnmod/images/combine_boss_map.png", "res://CombineBosslnmod/images/combine_boss_map_outline.png"],
+        MapNodeAssetPaths: ["res://CombineBosslnmod/images/cmolic1112icci.png", "res://CombineBosslnmod/images/cmol1ol111.png"],
         RunHistoryIconPath: "res://CombineBosslnmod/images/combine_boss_history.png",
         RunHistoryIconOutlinePath: "res://CombineBosslnmod/images/combine_boss_history_outline.png");
 

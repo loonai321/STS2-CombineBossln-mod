@@ -80,6 +80,8 @@ public sealed class CombineBossAdaptablePower : PowerModel
 /// <summary>
 /// 细看（Scrutiny）：阻止玩家回合开始后的正常抽牌；回合开始前结算的下回合抽牌（fromHandDraw）不受影响。
 /// 参考：门扉Mod（DoormakerMod）同名 buff。
+/// 注意：Owner 是 Boss（敌人），其 Player 属性为 null，因此不能按 Owner.Player 判断抽牌方；
+/// 直接采用 DoormakerMod 原始实现——非 fromHandDraw 的抽牌一律阻止。
 /// </summary>
 public sealed class ScrutinyPower : PowerModel
 {
@@ -90,10 +92,6 @@ public sealed class ScrutinyPower : PowerModel
     public override bool ShouldDraw(Player player, bool fromHandDraw)
     {
         if (fromHandDraw)
-        {
-            return true;
-        }
-        if (player != Owner.Player)
         {
             return true;
         }
