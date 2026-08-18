@@ -6,6 +6,8 @@
         <LangVersion>13.0</LangVersion>
         <Nullable>enable</Nullable>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <!-- 使用 AnyCPU，使同一份 DLL 可同时用于 Windows/macOS（避免 Mac 上被迫走 Rosetta） -->
+        <PlatformTarget>AnyCPU</PlatformTarget>
 
         <!-- 引用 DLL 所在目录（sts2.dll / 0Harmony.dll 等） -->
         <DllDir>D:\Desktop\project\sts2mod\dll</DllDir>
