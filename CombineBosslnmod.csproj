@@ -38,10 +38,10 @@
         <EmbeddedResource Include="Localization\*.json" />
     </ItemGroup>
 
-    <!-- 用 CombineBosslnPowers2.cs 替代旧 Powers 文件（三个临时 buff 改为正面 Buff） -->
+    <!-- 用 CombineBosslnPowers3.cs 替代旧 Powers 文件（三个临时 buff 改为正面 Buff + 消除空引用警告） -->
     <ItemGroup>
         <Compile Remove="Scripts\CombineBosslnPowers.cs" />
-        <Compile Include="Scripts\CombineBosslnPowers2.cs" />
+        <Compile Remove="Scripts\CombineBosslnPowers2.cs" />
     </ItemGroup>
 
     <!-- 自动复制dll和json -->

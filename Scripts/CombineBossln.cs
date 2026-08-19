@@ -575,6 +575,7 @@ public sealed class CombineBossln : ModMonsterTemplate
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
+        await Task.CompletedTask;
         if (side != CombatSide.Enemy)
         {
             return;
