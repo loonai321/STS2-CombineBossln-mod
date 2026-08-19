@@ -12,7 +12,7 @@ namespace CombineBosslnmod.Scripts;
 /// 并携带爪牙火炬头聚合体（TORCH_HEAD_AMALGAM）一同出场。
 /// 站位与相机设置参照原版 Boss 女王（QueenBoss）：amalgam 在前、Boss 在后。
 /// </summary>
-public sealed class CombineBosslnEncounter : ModEncounterTemplate
+public sealed class Boss : ModEncounterTemplate
 {
     public override RoomType RoomType => RoomType.Boss;
 

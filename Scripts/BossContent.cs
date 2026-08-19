@@ -15,6 +15,52 @@ public static class BossContent
     /// </summary>
     public static string LocTableId { get; set; } = "encounters";
 
+    // ===== 非门扉立绘大小倍率（可在 RitsuLib 设置界面调整，自动保存）=====
+    public const float DefaultVisualScale = 1.2f;
+    public const float MinVisualScale = 0.5f;
+    public const float MaxVisualScale = 2.0f;
+
+    public static float VisualScale = DefaultVisualScale;
+
+    public static string VisualScaleText => VisualScale.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+    public static void SetVisualScaleFromString(string? value)
+    {
+        if (float.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float parsed))
+        {
+            VisualScale = Math.Clamp(parsed, MinVisualScale, MaxVisualScale);
+        }
+        SaveVisualScale();
+    }
+
+    public static void SaveVisualScale()
+    {
+        try
+        {
+            System.IO.File.WriteAllText(ProjectSettings.GlobalizePath("user://combine_bossln_visual_scale.txt"), VisualScaleText);
+        }
+        catch
+        {
+            // 保存失败不影响游戏
+        }
+    }
+
+    public static void LoadVisualScale()
+    {
+        try
+        {
+            string path = ProjectSettings.GlobalizePath("user://combine_bossln_visual_scale.txt");
+            if (System.IO.File.Exists(path))
+            {
+                SetVisualScaleFromString(System.IO.File.ReadAllText(path));
+            }
+        }
+        catch
+        {
+            // 读取失败使用默认值
+        }
+    }
+
     /// <summary>
     /// 诊断日志：仅写入 user://，便于排查立绘等运行时问题（不再写入桌面）。
     /// </summary>

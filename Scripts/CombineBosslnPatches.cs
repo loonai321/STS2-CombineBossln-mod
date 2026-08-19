@@ -30,7 +30,7 @@ internal static class CombineBosslnCreateVisualsPatch
         // 记录诊断：确认补丁被调用
         BossContent.WriteDiag($"CreateVisualsPatch.Prefix called for {__instance.GetType().Name}");
 
-        NCreatureVisuals? visuals = CombineBossln.BuildCreatureVisuals();
+        NCreatureVisuals? visuals = ((CombineBossln)__instance).BuildCreatureVisuals();
         if (visuals == null)
         {
             BossContent.WriteDiag("CreateVisualsPatch: BuildCreatureVisuals returned null");

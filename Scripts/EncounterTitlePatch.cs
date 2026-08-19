@@ -13,7 +13,7 @@ internal static class EncounterTitlePatch
 {
     private static bool Prefix(EncounterModel __instance, ref LocString __result)
     {
-        if (__instance is CombineBosslnEncounter)
+        if (__instance is Boss)
         {
             __result = new LocString(BossContent.LocTableId, "combine_boss_ln_encounter.title");
             return false;

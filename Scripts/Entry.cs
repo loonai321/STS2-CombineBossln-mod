@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Logging;
@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.Models.Acts;
 using STS2RitsuLib;
 using STS2RitsuLib.Interop;
 using STS2RitsuLib.Settings;
+using STS2RitsuLib.Utils.Persistence;
 
 namespace CombineBosslnmod.Scripts;
 
@@ -27,6 +28,7 @@ public class Entry
         RitsuLibFramework.EnsureGodotScriptsRegistered(assembly, Logger);
         // 自动注册内容（类型发现管线）
         ModTypeDiscoveryHub.RegisterModAssembly(ModId, assembly);
+        BossContent.LoadVisualScale();
 
         // 诊断：确认立绘图片资源在 res:// 下是否可加载（写入日志便于排查）
         try
@@ -83,7 +85,7 @@ public class Entry
             .Power<GraspPower>()
             .Affliction<Devoured>()
             .Affliction<Weighted>()
-            .ActEncounter<Glory, CombineBosslnEncounter>()
+            .ActEncounter<Glory, Boss>()
             .Apply();
 
         // 注册到 RitsuLib 的模组设置界面（设置 → Mods → CombineBosslnmod）
@@ -106,6 +108,21 @@ public class Entry
                         "本模组添加了第三层（Glory）Boss「实验体门扉型女王沙漏」（代码名 CombineBossln）。" +
                         "Boss 拥有三个阶段：阶段1（188 生命）、阶段2（388 生命）、阶段3（588 生命），" +
                         "每阶段被击败后都会以更高血量复活，并携带爪牙火炬头聚合体。" +
-                        "Boss 会概率刷新在第三层的任意 Boss 地图，站位与大小参照原版女王与火炬头。"))));
+                        "Boss 会概率刷新在第三层的任意 Boss 地图，站位与大小参照原版女王与火炬头。")))
+                .AddSection("visuals", section => section
+                    .WithTitle(ModSettingsText.Literal("立绘设置"))
+                    .AddString(
+                        "visualScale",
+                        ModSettingsText.Literal("非门扉立绘大小倍率"),
+                        ModSettingsBindings.Callback<string>(
+                            ModId,
+                            "visual_scale",
+                            () => BossContent.VisualScaleText,
+                            value => BossContent.SetVisualScaleFromString(value),
+                            BossContent.SaveVisualScale,
+                            SaveScope.Global),
+                        placeholder: ModSettingsText.Literal(BossContent.DefaultVisualScale.ToString("0.##")),
+                        maxLength: 8,
+                        description: ModSettingsText.Literal($"默认 {BossContent.DefaultVisualScale:0.##}，范围 {BossContent.MinVisualScale:0.##} ~ {BossContent.MaxVisualScale:0.##}，输入后自动保存"))));
     }
 }

@@ -19,6 +19,7 @@ using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.MonsterMoves.Intents;
 using MegaCrit.Sts2.Core.MonsterMoves.MonsterMoveStateMachine;
 using MegaCrit.Sts2.Core.Nodes.Combat;
+using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.ValueProps;
 using STS2RitsuLib.Scaffolding.Content;
 using STS2RitsuLib.Scaffolding.Godot;
@@ -63,6 +64,7 @@ public sealed class CombineBossln : ModMonsterTemplate
     // ===== 门扉开场（仿 DoormakerMod：先以“门扉???”无敌形态出现，第一回合后揭示本体）=====
     private decimal _originalHp;
     private bool _isPortalOpen;
+    private string _currentVisualFile = "door_maker_placeholder_1.png";
 
     private int _respawns;
     private bool _isReviving;
@@ -236,9 +238,12 @@ public sealed class CombineBossln : ModMonsterTemplate
     // ===== 门扉开场行为：第一回合揭示本体并恢复正常血量 =====
     private async Task DoorOpenMove(IReadOnlyList<Creature> targets)
     {
+        UpdateVisual("door_maker_placeholder_1.png");
         _isPortalOpen = true;
         await CreatureCmd.SetMaxAndCurrentHp(Creature, _originalHp);
         Creature.HpDisplay = (HpDisplay)0;
+        // 门扉结束后直接预切到下一行为：饥饿撕咬
+        await PrepareVisualAndBuffForMove("HUNGER_BITE_MOVE");
     }
 
     // ===== 阶段 Buff =====
@@ -306,6 +311,8 @@ public sealed class CombineBossln : ModMonsterTemplate
                 await PowerCmd.Remove<CombineBossAdaptablePower>(Creature); // 第三阶段不再复活
                 break;
         }
+        // 复活后预切到新阶段的第一行为
+        await PrepareVisualAndBuffForMove(Respawns == 1 ? "HUNGER_BITE_PLUS_MOVE" : "HUNGER_BITE_PLUSPRO_MOVE");
     }
 
     private async Task Revive(int baseRespawnHp)
@@ -322,9 +329,9 @@ public sealed class CombineBossln : ModMonsterTemplate
         return targets.Where(t => t != null && t.IsPlayer);
     }
 
-    private async Task RemoveTransientBuffs(IReadOnlyList<Creature> targets)
+    private async Task RemoveTransientBuffs(IReadOnlyList<Creature> targets, bool keepCurrentMoveBuff = true)
     {
-        string? moveId = NextMove?.Id;
+        string? moveId = keepCurrentMoveBuff ? NextMove?.Id : null;
         bool keepHunger = moveId is "HUNGER_BITE_MOVE" or "HUNGER_BITE_PLUS_MOVE" or "HUNGER_BITE_PLUSPRO_MOVE";
         bool keepScrutiny = moveId is "EYE_LASER_MOVE" or "EYE_LASER_PLUS_MOVE" or "EYE_LASER_PLUSPRO_MOVE";
         bool keepGrasp = moveId is "BURNING_MOVE" or "BURNING_PLUS_MOVE" or "BURNING_PLUSPRO_MOVE";
@@ -344,28 +351,44 @@ public sealed class CombineBossln : ModMonsterTemplate
     }
 
     // 在敌方回合开始时，根据“将要打出”的行为给 Boss 上对应的临时正面 buff
-    private async Task ApplyTransientBuffForNextMove()
+    private async Task PrepareVisualAndBuffForMove(string moveId)
     {
-        string? moveId = NextMove?.Id;
+        var opponents = CombatState.GetOpponentsOf(Creature);
+        await RemoveTransientBuffs(opponents, keepCurrentMoveBuff: false);
         switch (moveId)
         {
             case "HUNGER_BITE_MOVE":
             case "HUNGER_BITE_PLUS_MOVE":
             case "HUNGER_BITE_PLUSPRO_MOVE":
-                await RemoveTransientBuffs(CombatState.GetOpponentsOf(Creature));
-                await ApplyHunger(CombatState.GetOpponentsOf(Creature));
+                await ApplyHunger(opponents);
+                UpdateVisual(moveId switch
+                {
+                    "HUNGER_BITE_MOVE" => "11.png",
+                    "HUNGER_BITE_PLUS_MOVE" => "21.png",
+                    _ => "31.png",
+                });
                 break;
             case "EYE_LASER_MOVE":
             case "EYE_LASER_PLUS_MOVE":
             case "EYE_LASER_PLUSPRO_MOVE":
-                await RemoveTransientBuffs(CombatState.GetOpponentsOf(Creature));
-                await ApplyScrutiny(CombatState.GetOpponentsOf(Creature));
+                await ApplyScrutiny(opponents);
+                UpdateVisual(moveId switch
+                {
+                    "EYE_LASER_MOVE" => "12.png",
+                    "EYE_LASER_PLUS_MOVE" => "22.png",
+                    _ => "32.png",
+                });
                 break;
             case "BURNING_MOVE":
             case "BURNING_PLUS_MOVE":
             case "BURNING_PLUSPRO_MOVE":
-                await RemoveTransientBuffs(CombatState.GetOpponentsOf(Creature));
-                await ApplyGrasp(CombatState.GetOpponentsOf(Creature));
+                await ApplyGrasp(opponents);
+                UpdateVisual(moveId switch
+                {
+                    "BURNING_MOVE" => "13.png",
+                    "BURNING_PLUS_MOVE" => "23.png",
+                    _ => "33.png",
+                });
                 break;
         }
     }
@@ -431,6 +454,7 @@ public sealed class CombineBossln : ModMonsterTemplate
         await RemoveTransientBuffs(targets);
         await ApplyHunger(targets);
         await DamageCmd.Attack(HungerBiteDamage).FromMonster(this).WithAttackerAnim("Attack", 0.4f).WithHitFx("vfx/vfx_attack_blunt").Execute(null);
+        await PrepareVisualAndBuffForMove("EYE_LASER_MOVE");
     }
 
     private async Task EyeLaserMove(IReadOnlyList<Creature> targets)
@@ -440,6 +464,7 @@ public sealed class CombineBossln : ModMonsterTemplate
         await DamageCmd.Attack(EyeLaserDamage).WithHitCount(Phase1LaserHits).FromMonster(this)
             .WithAttackerAnim("Attack", 0.5f).OnlyPlayAnimOnce().WithHitFx("vfx/vfx_attack_blunt").Execute(null);
         await CreatureCmd.GainBlock(Creature, LaserBlock, ValueProp.Move, null);
+        await PrepareVisualAndBuffForMove("BURNING_MOVE");
     }
 
     private async Task BurningMove(IReadOnlyList<Creature> targets)
@@ -451,6 +476,7 @@ public sealed class CombineBossln : ModMonsterTemplate
         await IncreaseWitherIntensity(targets);
         await HandleAmalgam(1);
         await PowerCmd.Apply<PlatingPower>(new ThrowingPlayerChoiceContext(), Creature, 5m, Creature, null);
+        await PrepareVisualAndBuffForMove("HUNGER_BITE_MOVE");
     }
 
     // ===== 阶段2 行为 =====
@@ -462,6 +488,7 @@ public sealed class CombineBossln : ModMonsterTemplate
         await DamageCmd.Attack(BurningDamage).WithHitCount(hits).FromMonster(this)
             .WithAttackerAnim("Attack", 0.4f).OnlyPlayAnimOnce().WithHitFx("vfx/vfx_attack_blunt").Execute(null);
         BiteUseCount++;
+        await PrepareVisualAndBuffForMove("EYE_LASER_PLUS_MOVE");
     }
 
     private async Task EyeLaserPlusMove(IReadOnlyList<Creature> targets)
@@ -473,6 +500,7 @@ public sealed class CombineBossln : ModMonsterTemplate
             .WithAttackerAnim("Attack", 0.5f).OnlyPlayAnimOnce().WithHitFx("vfx/vfx_attack_blunt").Execute(null);
         await CreatureCmd.GainBlock(Creature, LaserBlock, ValueProp.Move, null);
         LaserUseCount++;
+        await PrepareVisualAndBuffForMove("BURNING_PLUS_MOVE");
     }
 
     private async Task BurningPlusMove(IReadOnlyList<Creature> targets)
@@ -486,6 +514,7 @@ public sealed class CombineBossln : ModMonsterTemplate
         await HandleAmalgam(2);
         await PowerCmd.Apply<PlatingPower>(new ThrowingPlayerChoiceContext(), Creature, 10m, Creature, null);
         BurnUseCount++;
+        await PrepareVisualAndBuffForMove("HUNGER_BITE_PLUS_MOVE");
     }
 
     // ===== 阶段3 行为 =====
@@ -495,6 +524,7 @@ public sealed class CombineBossln : ModMonsterTemplate
         await ApplyHunger(targets);
         await DamageCmd.Attack(Phase3BiteDamage).WithHitCount(Phase3BiteHits).FromMonster(this)
             .WithAttackerAnim("Attack", 0.4f).OnlyPlayAnimOnce().WithHitFx("vfx/vfx_attack_blunt").Execute(null);
+        await PrepareVisualAndBuffForMove("EYE_LASER_PLUSPRO_MOVE");
     }
 
     private async Task EyeLaserPlusProMove(IReadOnlyList<Creature> targets)
@@ -504,6 +534,7 @@ public sealed class CombineBossln : ModMonsterTemplate
         await DamageCmd.Attack(Phase3LaserDamage).FromMonster(this)
             .WithAttackerAnim("Attack", 0.5f).WithHitFx("vfx/vfx_attack_blunt").Execute(null);
         await CreatureCmd.GainBlock(Creature, LaserBlock, ValueProp.Move, null);
+        await PrepareVisualAndBuffForMove("BURNING_PLUSPRO_MOVE");
     }
 
     private async Task BurningPlusProMove(IReadOnlyList<Creature> targets)
@@ -521,6 +552,7 @@ public sealed class CombineBossln : ModMonsterTemplate
         await HandleAmalgam(3);
         await PowerCmd.Apply<PlatingPower>(new ThrowingPlayerChoiceContext(), Creature, 15m, Creature, null);
         BurnUseCount++;
+        await PrepareVisualAndBuffForMove("HUNGER_BITE_PLUSPRO_MOVE");
     }
 
     // ===== 指定回合额外效果（与阶段无关；被眩晕/无法行动时延迟至下回合）=====
@@ -548,7 +580,7 @@ public sealed class CombineBossln : ModMonsterTemplate
         {
             return; // 无法发动 → 延迟到下一回合再尝试
         }
-        await ApplyTransientBuffForNextMove();
+        // 临时 buff/立绘改为在上一行为结束时预先切换到下一行为
         if (combatState.RoundNumber < _nextScheduledEffectRound)
         {
             return;
@@ -612,18 +644,106 @@ public sealed class CombineBossln : ModMonsterTemplate
         return BuildCreatureVisuals();
     }
 
+    private string GetVisualPath(string fileName)
+    {
+        return $"res://CombineBosslnmod/images/{fileName}";
+    }
+
+    private Texture2D? LoadVisualTexture(string fileName)
+    {
+        string resPath = GetVisualPath(fileName);
+        if (ResourceLoader.Exists(resPath))
+        {
+            return ResourceLoader.Load<Texture2D>(resPath);
+        }
+
+        // 开发期兜底：直接从素材输出目录加载（仅本机有效；正式发布应把图片放进 res://）
+        string absPath = $"D:/Desktop/project/sts2mod/symod/Combinebosspicture/out/{fileName}";
+        try
+        {
+            if (System.IO.File.Exists(absPath))
+            {
+                var image = new Image();
+                if (image.Load(absPath) == Error.Ok)
+                {
+                    return ImageTexture.CreateFromImage(image);
+                }
+            }
+        }
+        catch
+        {
+            // 忽略外部路径加载失败
+        }
+        return null;
+    }
+
+    private float GetVisualScaleMultiplier(string fileName)
+    {
+        return fileName == "door_maker_placeholder_1.png" ? 1f : BossContent.VisualScale;
+    }
+
+    private void UpdateVisual(string fileName)
+    {
+        _currentVisualFile = fileName;
+        Texture2D? texture = LoadVisualTexture(fileName);
+        if (texture == null)
+        {
+            return;
+        }
+
+        try
+        {
+            NCombatRoom? room = NCombatRoom.Instance;
+            NCreature? node = room?.GetCreatureNode(Creature);
+            Sprite2D? sprite = node?.Visuals?.GetNodeOrNull<Sprite2D>("Visuals");
+            if (sprite != null)
+            {
+                sprite.Texture = texture;
+                Vector2 size = texture.GetSize();
+                float targetHeight = 497f * GetVisualScaleMultiplier(fileName);
+                float scale = targetHeight / size.Y;
+                Vector2 scaled = size * scale;
+                sprite.Scale = new Vector2(scale, scale);
+                sprite.Position = new Vector2(0f, -scaled.Y * 0.5f);
+
+                Control? bounds = node?.Visuals?.GetNodeOrNull<Control>("Bounds");
+                if (bounds != null)
+                {
+                    bounds.Position = new Vector2(-scaled.X * 0.5f, -scaled.Y);
+                    bounds.Size = scaled;
+                }
+
+                Marker2D? center = node?.Visuals?.GetNodeOrNull<Marker2D>("CenterPos");
+                if (center != null)
+                {
+                    center.Position = new Vector2(0f, -scaled.Y * 0.48f);
+                }
+
+                Marker2D? intent = node?.Visuals?.GetNodeOrNull<Marker2D>("IntentPos");
+                if (intent != null)
+                {
+                    intent.Position = new Vector2(0f, -scaled.Y * 1.11f);
+                }
+            }
+        }
+        catch
+        {
+            // 立绘热切换失败不影响战斗逻辑
+        }
+    }
+
     /// <summary>
     /// 构建沙漏立绘（非 Spine Sprite2D）。供 RitsuLib 补丁与本模组自带的
     /// CreateVisuals 补丁共用，确保立绘一定能显示。
     /// </summary>
-    public static NCreatureVisuals? BuildCreatureVisuals()
+    public NCreatureVisuals? BuildCreatureVisuals()
     {
-        const string imagePath = "res://CombineBosslnmod/images/combine_boss_ln.png";
+        string imagePath = GetVisualPath(_currentVisualFile);
         string diag = $"BuildCreatureVisuals called. path={imagePath}";
         bool exists = ResourceLoader.Exists(imagePath);
         diag += $" exists={exists}";
         Entry.Logger.Info($"[CombineBossln] BuildCreatureVisuals: path={imagePath} exists={exists}");
-        Texture2D texture = ResourceLoader.Load<Texture2D>(imagePath);
+        Texture2D? texture = LoadVisualTexture(_currentVisualFile) ?? ResourceLoader.Load<Texture2D>("res://CombineBosslnmod/images/combine_boss_ln.png");
         diag += $" loaded={(texture != null)}";
         if (texture == null)
         {
@@ -645,7 +765,7 @@ public sealed class CombineBossln : ModMonsterTemplate
         // 参照原版 Boss 女王（Queen）的立绘尺寸与槽位：
         //   Bounds: 宽约 316、高约 497；CenterPos ≈ (-6, -238)；IntentPos ≈ (0, -551)
         // 沙漏.png (1111x1477) 按高度 497 等比缩放，得到约 373 x 497。
-        const float targetHeight = 497f;
+        float targetHeight = 497f * GetVisualScaleMultiplier(_currentVisualFile);
         float scale = targetHeight / size.Y;
         Vector2 scaled = size * scale;
 
@@ -693,6 +813,17 @@ public sealed class CombineBossln : ModMonsterTemplate
             }
             // 立绘图片（combine_boss_ln.png，即 411.png）
             list.Add("res://CombineBosslnmod/images/combine_boss_ln.png");
+            // 随行为切换的门扉/阶段立绘
+            list.Add("res://CombineBosslnmod/images/door_maker_placeholder_1.png");
+            list.Add("res://CombineBosslnmod/images/11.png");
+            list.Add("res://CombineBosslnmod/images/12.png");
+            list.Add("res://CombineBosslnmod/images/13.png");
+            list.Add("res://CombineBosslnmod/images/21.png");
+            list.Add("res://CombineBosslnmod/images/22.png");
+            list.Add("res://CombineBosslnmod/images/23.png");
+            list.Add("res://CombineBosslnmod/images/31.png");
+            list.Add("res://CombineBosslnmod/images/32.png");
+            list.Add("res://CombineBosslnmod/images/33.png");
             // Buff 图标：细看 / 饥饿 / 紧握（图集小图标 + 独立大图标）
             // 游戏按 PowerModel.Id.Entry.ToLowerInvariant() 查找：
             //   小图标 res://images/atlases/power_atlas.sprites/{id}.tres
