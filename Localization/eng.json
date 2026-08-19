@@ -1,5 +1,6 @@
 {
   "combine_boss_ln.name": "Test Subject Door Queen Hourglass",
+    "combine_boss_door.name": "Door ???",
   "combine_boss_ln_encounter.title": "Test Subject Door Queen Hourglass",
   "COMBINE_BOSSLNMOD_POWER_COMBINE_BOSS_ADAPTABLE_POWER.title": "Adaptable",
   "COMBINE_BOSSLNMOD_POWER_COMBINE_BOSS_ADAPTABLE_POWER.description": "The boss will revive after dying in the current phase. There are three phases in total.",

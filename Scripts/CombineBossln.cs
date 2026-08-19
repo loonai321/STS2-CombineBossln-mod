@@ -60,6 +60,10 @@ public sealed class CombineBossln : ModMonsterTemplate
     private const int Phase3WitheringPresence = 8;
 
     // ===== 阶段转移 / 行为计数 =====
+    // ===== 门扉开场（仿 DoormakerMod：先以“门扉???”无敌形态出现，第一回合后揭示本体）=====
+    private decimal _originalHp;
+    private bool _isPortalOpen;
+
     private int _respawns;
     private bool _isReviving;
     private int _biteUseCount;
@@ -71,10 +75,12 @@ public sealed class CombineBossln : ModMonsterTemplate
 
     // ===== 回合额外效果 =====
     private int _nextScheduledEffectRound = 1;
-    private bool _hardenedShellApplied;
+    // (已移除第一回合硬化外壳)
 
     // ===== 基础属性 =====
-    public override LocString Title => new LocString(BossContent.LocTableId, "combine_boss_ln.name");
+    public override LocString Title => _isPortalOpen
+        ? new LocString(BossContent.LocTableId, "combine_boss_ln.name")
+        : new LocString(BossContent.LocTableId, "combine_boss_door.name");
 
     public override int MinInitialHp => Phase1Hp;
 
@@ -144,8 +150,11 @@ public sealed class CombineBossln : ModMonsterTemplate
     public override async Task AfterAddedToRoom()
     {
         await base.AfterAddedToRoom();
+        _originalHp = Creature.MaxHp;
         await PowerCmd.Apply<CombineBossAdaptablePower>(new ThrowingPlayerChoiceContext(), Creature, 1m, Creature, null);
         await ApplyPhaseBuffs();
+        await CreatureCmd.SetMaxAndCurrentHp(Creature, 999999999m);
+        Creature.HpDisplay = (HpDisplay)2;
     }
 
     public override Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, bool wasRemovalPrevented, float deathAnimLength)
@@ -172,10 +181,15 @@ public sealed class CombineBossln : ModMonsterTemplate
             MustPerformOnceBeforeTransitioning = true
         };
 
+        // 门扉开场：只有刚进入战斗的第一个行为会执行，随后进入阶段1循环
+        MoveState doorOpen = new MoveState("COMBINE_DOOR_OPEN_MOVE", DoorOpenMove, new SummonIntent());
+
         // 阶段1（初始）
         MoveState p1Bite = new MoveState("HUNGER_BITE_MOVE", HungerBiteMove, new SingleAttackIntent(HungerBiteDamage), new DebuffIntent());
         MoveState p1Laser = new MoveState("EYE_LASER_MOVE", EyeLaserMove, new MultiAttackIntent(EyeLaserDamage, Phase1LaserHits), new DefendIntent());
         MoveState p1Burn = new MoveState("BURNING_MOVE", BurningMove, new MultiAttackIntent(BurningDamage, Phase1BurnHits), new StatusIntent(1), new BuffIntent(), new DefendIntent());
+
+        doorOpen.FollowUpState = p1Bite;
 
         // 阶段2
         MoveState p2Bite = new MoveState("HUNGER_BITE_PLUS_MOVE", HungerBitePlusMove, new MultiAttackIntent(BurningDamage, () => Phase2RepeatBaseHits + BiteUseCount), new DebuffIntent());
@@ -205,6 +219,7 @@ public sealed class CombineBossln : ModMonsterTemplate
         phaseBranch.AddState(p3Bite, () => Respawns >= 2);
 
         states.Add(DeadState);
+        states.Add(doorOpen);
         states.Add(p1Bite);
         states.Add(p1Laser);
         states.Add(p1Burn);
@@ -215,7 +230,15 @@ public sealed class CombineBossln : ModMonsterTemplate
         states.Add(p3Laser);
         states.Add(p3Burn);
         states.Add(phaseBranch);
-        return new MonsterMoveStateMachine(states, p1Bite);
+        return new MonsterMoveStateMachine(states, doorOpen);
+    }
+
+    // ===== 门扉开场行为：第一回合揭示本体并恢复正常血量 =====
+    private async Task DoorOpenMove(IReadOnlyList<Creature> targets)
+    {
+        _isPortalOpen = true;
+        await CreatureCmd.SetMaxAndCurrentHp(Creature, _originalHp);
+        Creature.HpDisplay = (HpDisplay)0;
     }
 
     // ===== 阶段 Buff =====
@@ -301,18 +324,49 @@ public sealed class CombineBossln : ModMonsterTemplate
 
     private async Task RemoveTransientBuffs(IReadOnlyList<Creature> targets)
     {
+        string? moveId = NextMove?.Id;
+        bool keepHunger = moveId is "HUNGER_BITE_MOVE" or "HUNGER_BITE_PLUS_MOVE" or "HUNGER_BITE_PLUSPRO_MOVE";
+        bool keepScrutiny = moveId is "EYE_LASER_MOVE" or "EYE_LASER_PLUS_MOVE" or "EYE_LASER_PLUSPRO_MOVE";
+        bool keepGrasp = moveId is "BURNING_MOVE" or "BURNING_PLUS_MOVE" or "BURNING_PLUSPRO_MOVE";
         // 饥饿/细看/紧握 是加在 Boss 自己身上的 buff（效果作用于玩家）
-        if (Creature.HasPower<HungerPower>())
+        if (!keepHunger && Creature.HasPower<HungerPower>())
         {
             await PowerCmd.Remove(Creature.GetPower<HungerPower>());
         }
-        if (Creature.HasPower<ScrutinyPower>())
+        if (!keepScrutiny && Creature.HasPower<ScrutinyPower>())
         {
             await PowerCmd.Remove(Creature.GetPower<ScrutinyPower>());
         }
-        if (Creature.HasPower<GraspPower>())
+        if (!keepGrasp && Creature.HasPower<GraspPower>())
         {
             await PowerCmd.Remove(Creature.GetPower<GraspPower>());
+        }
+    }
+
+    // 在敌方回合开始时，根据“将要打出”的行为给 Boss 上对应的临时正面 buff
+    private async Task ApplyTransientBuffForNextMove()
+    {
+        string? moveId = NextMove?.Id;
+        switch (moveId)
+        {
+            case "HUNGER_BITE_MOVE":
+            case "HUNGER_BITE_PLUS_MOVE":
+            case "HUNGER_BITE_PLUSPRO_MOVE":
+                await RemoveTransientBuffs(CombatState.GetOpponentsOf(Creature));
+                await ApplyHunger(CombatState.GetOpponentsOf(Creature));
+                break;
+            case "EYE_LASER_MOVE":
+            case "EYE_LASER_PLUS_MOVE":
+            case "EYE_LASER_PLUSPRO_MOVE":
+                await RemoveTransientBuffs(CombatState.GetOpponentsOf(Creature));
+                await ApplyScrutiny(CombatState.GetOpponentsOf(Creature));
+                break;
+            case "BURNING_MOVE":
+            case "BURNING_PLUS_MOVE":
+            case "BURNING_PLUSPRO_MOVE":
+                await RemoveTransientBuffs(CombatState.GetOpponentsOf(Creature));
+                await ApplyGrasp(CombatState.GetOpponentsOf(Creature));
+                break;
         }
     }
 
@@ -494,6 +548,7 @@ public sealed class CombineBossln : ModMonsterTemplate
         {
             return; // 无法发动 → 延迟到下一回合再尝试
         }
+        await ApplyTransientBuffForNextMove();
         if (combatState.RoundNumber < _nextScheduledEffectRound)
         {
             return;
@@ -503,8 +558,8 @@ public sealed class CombineBossln : ModMonsterTemplate
         switch (_nextScheduledEffectRound)
         {
             case 1:
-                await PowerCmd.Apply<HardenedShellPower>(choiceContext, Creature, 1m, Creature, null);
-                _hardenedShellApplied = true;
+                // 已按需求移除第一回合硬化外壳
+                // 不再记录硬化外壳
                 break;
             case 2:
                 await PowerCmd.Apply<ChainsOfBindingPower>(choiceContext, opponents, 3m, Creature, null);
@@ -524,14 +579,14 @@ public sealed class CombineBossln : ModMonsterTemplate
         {
             return;
         }
-        if (!_hardenedShellApplied)
+        // 已移除：第一回合硬化外壳
         {
             return;
         }
-        _hardenedShellApplied = false;
-        if (Creature.HasPower<HardenedShellPower>())
+        // _hardenedShellApplied = false;
+        // if (Creature.HasPower<HardenedShellPower>())
         {
-            await PowerCmd.Remove<HardenedShellPower>(Creature);
+            // await PowerCmd.Remove<HardenedShellPower>(Creature);
         }
     }
 
