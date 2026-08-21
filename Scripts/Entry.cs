@@ -50,19 +50,21 @@ public class Entry
             BossContent.WriteDiag($"Entry.Init exception: {ex}");
         }
 
-        // 诊断：确认 Monster 实现了 IModCreatureVisualsFactory（RitsuLib 立绘补丁依赖此接口）
+
+#pragma warning disable CS0168 // 旧诊断代码已注释，保留空 catch 避免改动结构
         try
         {
-            var monster = ModelDb.Monster<CombineBossln>();
-            bool isFactory = monster is STS2RitsuLib.Scaffolding.Content.IModCreatureVisualsFactory;
-            Logger.Info($"[CombineBossln] Diagnostic: CombineBossln is IModCreatureVisualsFactory={isFactory}");
-            BossContent.WriteDiag($"Entry.Init: CombineBossln is IModCreatureVisualsFactory={isFactory}");
+            // var monster = ModelDb.Monster<CombineBossln>();
+            // bool isFactory = monster is STS2RitsuLib.Scaffolding.Content.IModCreatureVisualsFactory;
+            // Logger.Info($"[CombineBossln] Diagnostic: CombineBossln is IModCreatureVisualsFactory={isFactory}");
+            // BossContent.WriteDiag($"Entry.Init: CombineBossln is IModCreatureVisualsFactory={isFactory}");
         }
         catch (System.Exception ex)
         {
-            Logger.Error($"[CombineBossln] Monster diagnostic exception: {ex}");
-            BossContent.WriteDiag($"Entry.Init monster diag exception: {ex}");
+            // Logger.Error($"[CombineBossln] Monster diagnostic exception: {ex}");
+            // BossContent.WriteDiag($"Entry.Init monster diag exception: {ex}");
         }
+#pragma warning restore CS0168
 
         // 注册一个虚拟本地化表，用于 Boss 名称 / 遭遇名称
         var loc = RitsuLibFramework.CreateModLocalization(
